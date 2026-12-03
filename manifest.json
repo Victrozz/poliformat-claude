@@ -1,0 +1,69 @@
+{
+  "manifest_version": "0.4",
+  "name": "poliformat",
+  "display_name": "PoliformaT (UPV)",
+  "version": "0.1.0",
+  "description": "Ask Claude about your PoliformaT courses: what's due, announcements, grades, course files, and handing in assignments.",
+  "long_description": "Logs into PoliformaT (UPV's Sakai) with your own UPV user and PIN, keeps a local copy of your assignments, announcements, calendar, grades and course file lists, and answers from it in one step. Course files are downloaded on demand into the folder you choose. Your PIN stays in your computer's keychain and is only ever sent to UPV. Submitting an assignment always shows a preview first and needs your explicit go-ahead.\n\nAfter installing: make sure the extension is turned on, open a new chat and say \"check my PoliformaT setup\". Claude checks the login, fetches your courses (about 20 seconds the first time) and shows what you can ask.",
+  "author": { "name": "PoliformaT for Claude" },
+  "server": {
+    "type": "uv",
+    "entry_point": "server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "server.py"],
+      "env": {
+        "UPV_USER": "${user_config.upv_user}",
+        "UPV_PASSWORD": "${user_config.upv_pin}",
+        "POLI_HOME": "${user_config.data_folder}",
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  },
+  "tools": [
+    { "name": "whats_due", "description": "Assignments due soon with your submission state, plus exams and tests" },
+    { "name": "whats_new", "description": "What changed lately: assignments, announcements, grades, files" },
+    { "name": "announcements", "description": "Announcements (avisos), by course or keyword" },
+    { "name": "grades", "description": "Your grades per course" },
+    { "name": "calendar", "description": "Exams, tests and deadlines" },
+    { "name": "assignment_details", "description": "One assignment in full" },
+    { "name": "find_files", "description": "Search your courses' files" },
+    { "name": "read_file", "description": "Read a course file (downloads it if needed)" },
+    { "name": "open_file", "description": "Open a course file or the downloads folder" },
+    { "name": "get_files", "description": "Download course files" },
+    { "name": "sync", "description": "Check PoliformaT now" },
+    { "name": "preview_submission", "description": "Preview a submission (nothing is sent)" },
+    { "name": "save_draft", "description": "Save a submission as a draft" },
+    { "name": "submit_assignment", "description": "Hand in an assignment (after preview and your confirmation)" },
+    { "name": "mute_reminders", "description": "Mute reminders for an assignment" },
+    { "name": "setup_status", "description": "Check the login and setup" }
+  ],
+  "user_config": {
+    "upv_user": {
+      "type": "string",
+      "title": "UPV user",
+      "description": "The user you type to log into PoliformaT / intranet (your DNI or NIE, without the letter, or your UPV username).",
+      "required": true
+    },
+    "upv_pin": {
+      "type": "string",
+      "title": "UPV PIN / password",
+      "description": "Your PoliformaT password. Stored in your computer's keychain; only sent to UPV's login page.",
+      "sensitive": true,
+      "required": true
+    },
+    "data_folder": {
+      "type": "directory",
+      "title": "Folder for your PoliformaT copy",
+      "description": "Where downloaded course files (files/) and the local copy of your courses (data/) are kept.",
+      "default": "${DOCUMENTS}/PoliformaT",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["win32", "darwin"],
+    "runtimes": { "python": ">=3.10" }
+  },
+  "keywords": ["upv", "poliformat", "sakai", "university"],
+  "license": "MIT"
+}
