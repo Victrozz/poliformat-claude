@@ -18,7 +18,7 @@ Read tools answer from the last sync (each answer starts with its age) and refre
 on their own; call `sync` when the student asks to check now. To show a course file, use
 `read_file` (it downloads it if needed); `open_file` opens it on their computer.
 If a tool says the UPV user/PIN is missing or wrong, walk them through fixing it in Claude
-Desktop: Settings > Extensions > PoliformaT > Configure. Never ask for the PIN in the chat.
+Desktop: Settings > Desktop app (bottom of the list) > Extensions (bottom of the page) > Manage extensions > PoliformaT. Never ask for the PIN in the chat.
 Answer briefly; dates like "Wed 28 Oct 09:30 (in 1d 11h)". The first time, or when asked what
 this can do, call `setup_status` and pass on its tips in a few lines.
 Submitting is irreversible: `preview_submission` first, show the student what will be sent

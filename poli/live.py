@@ -64,8 +64,8 @@ class SetupError(RuntimeError):
 def poli():
     global _poli
     if not (os.environ.get("UPV_USER") and os.environ.get("UPV_PASSWORD")):
-        raise SetupError("No UPV user/PIN configured. In Claude Desktop: Settings > Extensions > "
-                         "PoliformaT > Configure, enter the UPV user (DNI) and PIN, save, and try again.")
+        raise SetupError("No UPV user/PIN configured. In Claude Desktop: Settings > Desktop app (bottom of the list) > Extensions (bottom of the page) > Manage extensions > PoliformaT: "
+                         "enter the UPV user (DNI) and PIN, save, and try again in a new chat.")
     if _poli is None:
         _poli = Poli()
     try:
@@ -73,7 +73,7 @@ def poli():
     except LoginError as e:
         _poli = None
         raise SetupError(f"UPV did not accept the login ({e}). Check the user (DNI) and PIN in "
-                         "Settings > Extensions > PoliformaT > Configure.") from e
+                         "Settings > Desktop app (bottom of the list) > Extensions (bottom of the page) > Manage extensions > PoliformaT.") from e
     return _poli
 
 
