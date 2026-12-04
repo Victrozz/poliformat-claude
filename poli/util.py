@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import sys
 from datetime import datetime, timezone
 from html import escape
 from zoneinfo import ZoneInfo
@@ -11,10 +12,47 @@ TZ = ZoneInfo("Europe/Madrid")
 CODE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Where data/, files/, config/ live: a git clone of the data repo, or the
 # folder chosen when installing the Claude Desktop extension (POLI_HOME).
-_home = os.environ.get("POLI_HOME", "").strip()
+def _known_folder(name):
+    """The real Documents/Desktop/Downloads folder (Windows may redirect it, e.g. to OneDrive)."""
+    if sys.platform == "win32":
+        import ctypes
+        import uuid
+        guids = {"DOCUMENTS": "FDD39AD0-238F-46AF-ADB4-6C85480369C7",
+                 "DESKTOP": "B4BFCC3A-DB2C-424C-B029-7FE99A87C641",
+                 "DOWNLOADS": "374DE290-123F-4565-9164-39C4925E467B"}
+        if name in guids:
+            try:
+                guid = uuid.UUID(guids[name]).bytes_le
+                buf = ctypes.c_wchar_p()
+                if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.c_char_p(guid), 0, None, ctypes.byref(buf)) == 0:
+                    folder = buf.value
+                    ctypes.windll.ole32.CoTaskMemFree(buf)
+                    return folder
+            except Exception:
+                pass
+    if name == "HOME":
+        return os.path.expanduser("~")
+    return os.path.join(os.path.expanduser("~"), name.capitalize())
+
+
+def _data_home():
+    """POLI_HOME as given; Claude Desktop may pass a default like "${DOCUMENTS}/PoliformaT"
+    unexpanded, so placeholders are filled in here, and anything that still isn't a real
+    absolute path falls back to Documents/PoliformaT."""
+    home = os.environ.get("POLI_HOME", "").strip().strip('"')
+    if not home:
+        return None
+    home = re.sub(r"\$\{(DOCUMENTS|DESKTOP|DOWNLOADS|HOME)\}", lambda m: _known_folder(m.group(1)).replace("\\", "/"), home)
+    home = os.path.expanduser(home)
+    if "${" in home or not os.path.isabs(home):
+        return os.path.join(_known_folder("DOCUMENTS"), "PoliformaT")
+    return home
+
+
+_home = _data_home()
 if not _home and not os.path.isdir(os.path.join(CODE_DIR, ".git")):
-    _home = os.path.join("~", "Documents", "PoliformaT")  # installed extension, no folder chosen
-ROOT = os.path.abspath(os.path.expanduser(_home or CODE_DIR))
+    _home = os.path.join(_known_folder("DOCUMENTS"), "PoliformaT")  # installed extension, no folder chosen
+ROOT = os.path.abspath(_home or CODE_DIR)
 os.makedirs(ROOT, exist_ok=True)
 
 

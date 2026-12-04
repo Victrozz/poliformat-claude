@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "poliformat",
   "display_name": "PoliformaT (UPV)",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Ask Claude about your PoliformaT courses: what's due, announcements, grades, course files, and handing in assignments.",
   "long_description": "Logs into PoliformaT (UPV's Sakai) with your own UPV user and PIN, keeps a local copy of your assignments, announcements, calendar, grades and course file lists, and answers from it in one step. Course files are downloaded on demand into the folder you choose. Your PIN stays in your computer's keychain and is only ever sent to UPV. Submitting an assignment always shows a preview first and needs your explicit go-ahead.\n\nAfter installing: make sure the extension is turned on, open a new chat and say \"check my PoliformaT setup\". Claude checks the login, fetches your courses (about 20 seconds the first time) and shows what you can ask.",
   "author": { "name": "PoliformaT for Claude" },
